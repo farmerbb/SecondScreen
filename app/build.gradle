@@ -9,7 +9,7 @@ repositories {
 }
 
 android {
-    compileSdk 34
+    compileSdk 36
     namespace "com.farmerbb.secondscreen"
 
     defaultConfig {
@@ -17,7 +17,7 @@ android {
         minSdkVersion 21
 
         //noinspection OldTargetApi
-        targetSdkVersion 34
+        targetSdkVersion 36
 
         versionCode 186
         versionName "2.9.4"
