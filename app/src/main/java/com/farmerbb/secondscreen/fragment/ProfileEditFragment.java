@@ -254,7 +254,8 @@ SharedPreferences.OnSharedPreferenceChangeListener {
             addPreferencesFromResource(R.xml.display_settings);
 
         if(U.isPlayStoreInstalled(getActivity())
-                && U.isPlayStoreRelease(getActivity())
+                && (U.isPlayStoreRelease(getActivity())
+                || U.isTaskbarSameSignature(getActivity()))
                 && Build.VERSION.SDK_INT >= Build.VERSION_CODES.LOLLIPOP) {
             addPreferencesFromResource(R.xml.desktop_optimization);
             findPreference("taskbar_settings").setOnPreferenceClickListener(this);
@@ -332,7 +333,8 @@ SharedPreferences.OnSharedPreferenceChangeListener {
                 disablePreference("show_touches", "additional_settings", false);
         }
 
-        if(U.getTaskbarPackageName(getActivity()) == null || !U.isPlayStoreRelease(getActivity()))
+        if(U.getTaskbarPackageName(getActivity()) == null
+                || (!U.isPlayStoreRelease(getActivity()) && !U.isTaskbarSameSignature(getActivity())))
             disablePreference("taskbar", "desktop_optimization", true);
 
         uiRefreshWarning = true;
