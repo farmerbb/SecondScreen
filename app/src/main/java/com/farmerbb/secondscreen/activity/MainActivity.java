@@ -155,7 +155,10 @@ SystemAlertPermissionDialogFragment.Listener {
                 if(!info.packageName.startsWith("com.farmerbb.taskbar")
                         || !info.name.endsWith("HSLActivity")
                         || !U.isDesktopModeActive(MainActivity.this)) {
-                    su[densityCommand] = U.densityCommand(MainActivity.this, "reset");
+                    // Preserve the user's display size setting instead of clearing it
+                    int userDensity = U.getUserForcedDensity(MainActivity.this);
+                    String densityRestore = userDensity == -1 ? "reset" : String.valueOf(userDensity);
+                    su[densityCommand] = U.densityCommand(MainActivity.this, densityRestore);
 
                     // We run the density command twice, for reliability
                     su[densityCommand2] = su[densityCommand];

@@ -222,13 +222,17 @@ public final class TurnOffService extends SecondScreenIntentService {
         }
 
         if(runDensityCommand) {
+            // Restore the user's display size setting instead of the factory default
+            int userDensity = prefCurrent.getInt("density_user", -1);
+            String restoreDensity = userDensity == -1 ? "reset" : String.valueOf(userDensity);
+
             if((uiRefresh.equals("activity-manager")
                     || uiRefresh.equals("activity-manager-safe-mode"))
                     && !cmWorkaround)
                 // Run a different command if we are restarting the ActivityManager
-                su[densityCommand] = U.safeModeDensityCommand("null");
+                su[densityCommand] = U.safeModeDensityCommand(userDensity == -1 ? "null" : restoreDensity);
             else {
-                su[densityCommand] = U.densityCommand(this, "reset");
+                su[densityCommand] = U.densityCommand(this, restoreDensity);
 
                 // We run the density command twice, for reliability
                 su[densityCommand2] = su[densityCommand];
