@@ -1366,7 +1366,8 @@ public final class U {
 
                 if(canEnableFreeform(context)
                         && getTaskbarPackageName(context) != null
-                        && isPlayStoreRelease(context)) {
+                        && (isPlayStoreRelease(context)
+                        || isTaskbarSameSignature(context))) {
                     editor.putBoolean("taskbar", true);
                     editor.putBoolean("freeform", true);
                     editor.putBoolean("clear_home", true);
@@ -1420,7 +1421,8 @@ public final class U {
         return Build.VERSION.SDK_INT >= Build.VERSION_CODES.N
                 && (context.getPackageManager().hasSystemFeature(PackageManager.FEATURE_FREEFORM_WINDOW_MANAGEMENT)
                 || Build.VERSION.SDK_INT != Build.VERSION_CODES.P
-                || (getTaskbarPackageName(context) != null && isPlayStoreRelease(context)));
+                || (getTaskbarPackageName(context) != null
+                && (isPlayStoreRelease(context) || isTaskbarSameSignature(context))));
     }
 
     @TargetApi(Build.VERSION_CODES.N)
@@ -1430,7 +1432,8 @@ public final class U {
                 || Settings.Global.getInt(context.getContentResolver(), "enable_freeform_support", 0) != 0
                 || (Build.VERSION.SDK_INT <= Build.VERSION_CODES.N_MR1
                 && Settings.Global.getInt(context.getContentResolver(), "force_resizable_activities", 0) != 0
-                && (getTaskbarPackageName(context) != null && isPlayStoreRelease(context))));
+                && (getTaskbarPackageName(context) != null
+                && (isPlayStoreRelease(context) || isTaskbarSameSignature(context)))));
     }
 
     public static boolean isUntestedAndroidVersion(Context context) {
@@ -1459,6 +1462,32 @@ public final class U {
                 if(signature.equals(playStoreSignature))
                     return true;
             }
+        } catch (Exception e) { /* Gracefully fail */ }
+
+        return false;
+    }
+
+    // Returns true if the installed Taskbar app is signed with the same
+    // signing key as this app.  Used to decide whether Taskbar integration
+    // can work: it relies on signature-level permissions, which are only
+    // granted when both apps share the same signing key.
+    @SuppressLint("PackageManagerGetSignatures")
+    public static boolean isTaskbarSameSignature(Context context) {
+        String taskbarPackageName = getTaskbarPackageName(context);
+        if(taskbarPackageName == null)
+            return false;
+
+        try {
+            PackageManager pm = context.getPackageManager();
+            Signature[] ownSignatures = pm.getPackageInfo(context.getPackageName(),
+                    PackageManager.GET_SIGNATURES).signatures;
+            Signature[] taskbarSignatures = pm.getPackageInfo(taskbarPackageName,
+                    PackageManager.GET_SIGNATURES).signatures;
+
+            for(Signature ownSignature : ownSignatures)
+                for(Signature taskbarSignature : taskbarSignatures)
+                    if(ownSignature.equals(taskbarSignature))
+                        return true;
         } catch (Exception e) { /* Gracefully fail */ }
 
         return false;
