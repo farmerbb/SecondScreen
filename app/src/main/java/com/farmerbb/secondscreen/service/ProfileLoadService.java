@@ -319,6 +319,12 @@ public final class ProfileLoadService extends SecondScreenIntentService {
                 ? "activity-manager"
                 : prefSaved.getString("ui_refresh", "do-nothing");
 
+        // Snapshot the user's display size setting before a profile overrides it,
+        // so turning the profile off restores the user's density instead of the
+        // factory default.
+        if(prefCurrent.getBoolean("not_active", true))
+            editor.putInt("density_user", U.getUserForcedDensity(this));
+
         boolean shouldRunSizeCommand = U.runSizeCommand(this, prefSaved.getString("size", "reset"));
         boolean shouldRunDensityCommand = U.runDensityCommand(this, prefSaved.getString("density", "reset"));
 

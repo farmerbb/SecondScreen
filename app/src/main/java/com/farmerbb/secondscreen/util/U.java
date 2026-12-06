@@ -402,6 +402,17 @@ public final class U {
         return !requestedDpi.equals(currentDpi);
     }
 
+    // Returns the user-configured forced display density (Settings > Display size),
+    // or -1 if the user never set one.  Used so that profiles restore the
+    // user's density instead of the factory default.
+    public static int getUserForcedDensity(Context context) {
+        try {
+            return Settings.Secure.getInt(context.getContentResolver(), "display_density_forced");
+        } catch (Settings.SettingNotFoundException e) {
+            return -1;
+        }
+    }
+
     // Methods used to retrieve SharedPreferences objects
 
     // XML file containing the main application preferences; normally set to the MainActivity preferences file.
